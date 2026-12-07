@@ -16,7 +16,8 @@ The intended host is `mail-score.flisk.si`. It is not deployed yet.
 
 ## Connect
 
-Remote MCP server, Streamable HTTP, no authentication: `https://mail-score.flisk.si/mcp`
+Once it is deployed (the address does not answer yet): a remote MCP server, Streamable HTTP, no authentication, at
+`https://mail-score.flisk.si/mcp`
 
 - Claude Code: `claude mcp add --transport http mail-score https://mail-score.flisk.si/mcp`
 - claude.ai: Settings, Connectors, Add custom connector, paste the address.

@@ -255,6 +255,12 @@ describe("worst-case records", () => {
 		expect(check(report, "mta-sts").records![0].value.match(/^mx: /gm)!.length).toBe(20);
 	});
 
+	it("reads a policy line with a line separator after many spaces in linear time", async () => {
+		const started = performance.now();
+		await run(GOOD, "", () => new Response(`version: STSv1\nmx: ${" ".repeat(60_000)}x\u2028y`));
+		expect(performance.now() - started).toBeLessThan(500);
+	});
+
 	it("stops reading when all answers together are too large", async () => {
 		network(Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`TXT n${i}.example`, ["x".repeat(60_000)]])));
 		const resolve = createResolver();

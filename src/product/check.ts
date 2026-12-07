@@ -82,8 +82,9 @@ async function readPolicy(domain: string, resolve: Resolve, fetcher: Fetcher) {
 	if (response.status !== 200) return { error: `it answered HTTP ${response.status}` };
 	const fields: Record<string, string[]> = Object.create(null);
 	for (const line of response.body.split(/\r?\n/)) {
-		// Trimmed first: a lazy match followed by \s*$ takes quadratic time on a long run of spaces.
-		const m = /^([a-z_]+)\s*:\s*(.*)$/i.exec(line.trim());
+		// Trimmed first, and the value takes any character: `\s*$`, or `.*$` stopping at U+2028, backtracks in quadratic
+		// time on a long run of spaces.
+		const m = /^([a-z_]+)\s*:\s*([\s\S]*)$/i.exec(line.trim());
 		if (m) (fields[m[1].toLowerCase()] ??= []).push(m[2].slice(0, 255).toLowerCase());
 	}
 	if (fields.version?.[0] !== "stsv1") return { error: "it does not say version: STSv1" };
