@@ -26,6 +26,9 @@ export const SELECTORS = [
 	"resend",
 ];
 const POLICY_MAX_BYTES = 64 * 1024;
+const MAX_MX = 20;
+/** DKIM and DMARC records are cut to this; a 4096-bit key needs under 800 characters. */
+const MAX_TAG_RECORD = 4096;
 
 export interface Failed {
 	failed: string;
@@ -79,7 +82,8 @@ async function readPolicy(domain: string, resolve: Resolve, fetcher: Fetcher) {
 	if (response.status !== 200) return { error: `it answered HTTP ${response.status}` };
 	const fields: Record<string, string[]> = Object.create(null);
 	for (const line of response.body.split(/\r?\n/)) {
-		const m = /^\s*([a-z_]+)\s*:\s*(.*?)\s*$/i.exec(line);
+		// Trimmed first: a lazy match followed by \s*$ takes quadratic time on a long run of spaces.
+		const m = /^([a-z_]+)\s*:\s*(.*)$/i.exec(line.trim());
 		if (m) (fields[m[1].toLowerCase()] ??= []).push(m[2].slice(0, 255).toLowerCase());
 	}
 	if (fields.version?.[0] !== "stsv1") return { error: "it does not say version: STSv1" };
@@ -125,7 +129,9 @@ export async function checkDomain(
 	for (const at of [domain, ...parents.slice(-3)]) {
 		const answer = await resolve(`_dmarc.${at}`, "TXT");
 		if (answer.status === "failed") return failed("DMARC");
-		const records = answer.records.filter((r) => /^v\s*=\s*DMARC1\s*(;|$)/i.test(r));
+		const records = answer.records
+			.filter((r) => /^v\s*=\s*DMARC1\s*(;|$)/i.test(r))
+			.map((r) => r.slice(0, MAX_TAG_RECORD));
 		if (records.length) {
 			dmarc = { at, records };
 			break;
@@ -137,6 +143,7 @@ export async function checkDomain(
 		return { priority: Number(priority), host: host.toLowerCase().replace(/\.$/, "") };
 	});
 	hosts.sort((a, b) => a.priority - b.priority);
+	hosts.splice(MAX_MX);
 	const nullMx = hosts.length === 1 && hosts[0].host === "";
 	let address = false;
 	if (!hosts.length) {
@@ -149,7 +156,7 @@ export async function checkDomain(
 	const keys = await Promise.all(
 		names.map(async (name) => {
 			const answer = await resolve(`${name}._domainkey.${domain}`, "TXT");
-			const record = answer.records.find((r) => /(^|;)\s*p\s*=/.test(r));
+			const record = answer.records.find((r) => /(^|;)\s*p\s*=/.test(r))?.slice(0, MAX_TAG_RECORD);
 			return { selector: name, record, failed: answer.status === "failed" };
 		}),
 	);
