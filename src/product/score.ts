@@ -17,7 +17,8 @@ export interface Facts {
 	dmarc: { at: string; records: string[] };
 	mtaSts: {
 		records: string[];
-		policy?: { error?: string; mode?: string; mx?: string[]; maxAge?: number };
+		/** `unknown`: our own address lookup failed, so the file was never asked for. */
+		policy?: { unknown?: boolean; error?: string; mode?: string; mx?: string[]; maxAge?: number };
 	};
 	tlsRpt: string[];
 }
@@ -89,7 +90,8 @@ function mergeSpf(records: string[]): string {
 		.flatMap((r) => r.split(/\s+/).slice(1))
 		// A merged record ends in `all`, which would silence a redirect, so its senders come in as an include.
 		.map((t) => t.replace(/^redirect=/i, "include:"))
-		.filter((t) => /^[a-z0-9+?~:/=._%{}-]{1,255}$/i.test(t) && !/^([+?~-]?all)$/i.test(t));
+		// Only SPF mechanisms and exp= go into a record we tell the owner to publish.
+		.filter((t) => /^([+?~-]?(include|a|mx|ptr|ip4|ip6|exists)(?=$|[:/])|exp=)[a-z0-9:/._%{}+-]{0,255}$/i.test(t));
 	return ["v=spf1", ...new Set(terms), "~all"].join(" ");
 }
 
@@ -105,18 +107,29 @@ function spfCheck(facts: Facts): Check {
 		return result("spf", 30, 5, `SPF needs ${spf.partial ? "at least " : ""}${spf.lookups} DNS lookups; the limit is ${LOOKUP_LIMIT}, so receivers fail it with a permanent error.`, "Remove include:, a, mx, ptr and exists terms for services you no longer use, or replace a service's include: with ip4:/ip6: ranges it documents as fixed. The cost of each include is listed with the records found.");
 	if (spf.errors.length)
 		return result("spf", 30, 5, spf.errors.join(" "), "Correct or remove the broken term in the TXT record that starts with v=spf1.");
-	if (spf.all === "+")
-		return result("spf", 30, 5, "The record ends in +all, which lets any server send as this domain.", "Replace +all with ~all, after listing your real senders.", record(spf.records[0].replace(/(^| )\+?all(?= |$)/i, "$1~all")));
+	if (spf.all === "+") {
+		const fixed = spf.records[0].replace(/(^| )\+?all(?= |$)/i, "$1~all");
+		const own = fixed !== spf.records[0];
+		return result("spf", 30, 5, "The record ends in +all, which lets any server send as this domain.", own ? "Replace +all with ~all, after listing your real senders." : "Replace +all with ~all in the record that redirect= points to, after listing your real senders.", own ? record(fixed) : undefined);
+	}
+	// Part of the record was not followed, so neither the lookup count nor (perhaps) the final rule is known.
+	if (spf.partial)
+		return {
+			id: "spf",
+			status: "unknown",
+			points: 0,
+			max: 30,
+			summary: `SPF is published, but not every include: or redirect= could be followed (a failed lookup or a macro), so whether it is within ${LOOKUP_LIMIT} DNS lookups is not known. It does not count in the score.`,
+			fix: "Check again; if a name keeps failing, check that every include: and redirect= resolves.",
+		};
 	if (spf.all !== "-" && spf.all !== "~") {
-		if (spf.partial)
-			return result("spf", 30, 20, "The record could not be followed to its end, so its final rule is unknown.", "Check that every include: and redirect= resolves, and end the record in ~all or -all.");
 		const base = spf.records[0].replace(/ [?+]?all(?= |$)/i, "");
 		const redirected = /(^| )redirect=/i.test(base);
 		return result("spf", 30, 18, "The record does not end in ~all or -all, so unlisted servers are not marked as failing.", redirected ? "End the record that redirect= points to in ~all." : `End the record in ~all. ${senders}`, redirected ? undefined : record(`${base} ~all`));
 	}
 	if (spf.ptr)
 		return result("spf", 30, 26, "The record uses ptr, which RFC 7208 says not to use.", "Replace ptr with a, mx, ip4: or ip6: terms.");
-	return result("spf", 30, 30, spf.partial ? "SPF is present; not every lookup could be followed, so the count is a lower bound." : `SPF is valid and needs ${spf.lookups} of ${LOOKUP_LIMIT} DNS lookups.`);
+	return result("spf", 30, 30, `SPF is valid and needs ${spf.lookups} of ${LOOKUP_LIMIT} DNS lookups.`);
 }
 
 const tags = (record: string) =>
@@ -134,7 +147,8 @@ function dkimCheck(facts: Facts): Check {
 	const usable = (record: string) => Boolean(tags(record).p);
 	const chosen = selector
 		? dkim.found.find((k) => k.selector === selector)
-		: (dkim.found.find((k) => usable(k.record)) ?? dkim.found[0]);
+		// An empty key under a guessed name (often a wildcard) says nothing about the selector really in use.
+		: dkim.found.find((k) => usable(k.record));
 	if (sendsNothing && !selector)
 		return notNeeded("dkim", 15, "SPF says this domain sends no mail, so it needs no DKIM key.");
 	const publish: Suggestion[] = [
@@ -162,12 +176,14 @@ function dkimCheck(facts: Facts): Check {
 	return result("dkim", 15, 15, "A DKIM key is published.");
 }
 
+const DMARC_TAGS = new Set(["p", "sp", "np", "pct", "rua", "ruf", "fo", "adkim", "aspf", "rf", "ri", "t", "psd"]);
+
 /** The published record with some tags changed: reporting and subdomain tags the owner set are kept. */
 function rewrite(record: string, changes: Record<string, string | undefined>): string {
 	const all = { ...tags(record), ...changes };
 	delete all.v;
 	const kept = Object.entries(all).filter(
-		([k, v]) => v !== undefined && /^[a-z]+$/.test(k) && /^[a-z0-9@.:!,+_\/ -]*$/i.test(v),
+		([k, v]) => v !== undefined && DMARC_TAGS.has(k) && /^[a-z0-9@.:!,+_%=?&~\/ -]*$/i.test(v),
 	);
 	return ["v=DMARC1", ...kept.map(([k, v]) => `${k}=${v}`)].join("; ");
 }
@@ -218,7 +234,7 @@ function mtaStsCheck(facts: Facts): Check {
 	const file: Suggestion = {
 		name: url,
 		type: "FILE",
-		value: ["version: STSv1", "mode: testing", ...(mx.length ? mx : ["<your MX host>"]).map((h) => `mx: ${h}`), "max_age: 604800"].join("\n"),
+		value: ["version: STSv1", `mode: ${mtaSts.policy?.mode === "enforce" ? "enforce" : "testing"}`, ...(mx.length ? mx : ["<your MX host>"]).map((h) => `mx: ${h}`), "max_age: 604800"].join("\n"),
 	};
 	const dns: Suggestion = { name: `_mta-sts.${domain}`, type: "TXT", value: "v=STSv1; id=1" };
 	const serve = `Serve the policy file over HTTPS with a valid certificate for mta-sts.${domain}, without a redirect.`;
@@ -227,6 +243,15 @@ function mtaStsCheck(facts: Facts): Check {
 	if (mtaSts.records.length > 1 || !/(^|;)\s*id\s*=\s*[a-z0-9]{1,32}\s*(;|$)/i.test(mtaSts.records[0]))
 		return result("mta-sts", 5, 0, "The MTA-STS TXT record is invalid (it must be one record with an id).", "Publish exactly this record.", [dns]);
 	const policy = mtaSts.policy;
+	if (policy?.unknown)
+		return {
+			id: "mta-sts",
+			status: "unknown",
+			points: 0,
+			max: 5,
+			summary: "The MTA-STS record exists, but the address of the policy host could not be looked up, so the policy was not checked. It does not count in the score.",
+			fix: "Check again in a minute.",
+		};
 	if (!policy || policy.error)
 		return result("mta-sts", 5, 1, `The MTA-STS record exists but the policy file could not be used: ${policy?.error ?? "not read"}.`, serve, [file]);
 	const missing = mx.filter((host) => !policy.mx?.some((p) => covers(p, host)));

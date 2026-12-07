@@ -38,6 +38,10 @@ DKIM keys can only be looked up by name (the selector). When none is found at co
 that is not a fail: DKIM is left out and the score is taken from the other 85 points. A selector you give that has no
 key is a miss.
 
+A check whose lookups did not all work is "unknown" and is left out of the score too: SPF with an `include:` or
+`redirect=` that failed or uses a macro, or MTA-STS when the policy host's address could not be looked up. An empty
+(revoked) key found only by guessing selectors counts as not found.
+
 DMARC advice moves one step at a time: monitor with `p=none` and read the reports, then `quarantine`, then `reject`.
 
 ## Limits
@@ -62,6 +66,8 @@ DMARC advice moves one step at a time: monitor with `p=none` and read the report
 - DMARC: no Public Suffix List; for a subdomain it takes the nearest parent that has a record. Report addresses at
   other domains are not checked for authorisation.
 - Whether the report mailboxes it suggests exist.
+- Whether the MX hosts resolve or accept mail.
+- Anything about a name that is a CNAME (such as many `www.` names): it gets no score.
 
 ## Develop
 

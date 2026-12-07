@@ -55,10 +55,14 @@ export function targetSelector(input: unknown): string | undefined {
 
 async function readPolicy(domain: string, resolve: Resolve, fetcher: Fetcher) {
 	// The address check of safeFetch goes through the same resolver, so it counts against the same budget.
+	let lookupFailed = false;
 	const addresses = (async (host: string) => {
 		const answers = await Promise.all([resolve(host, "A"), resolve(host, "AAAA")]);
 		const found = answers.flatMap((a) => a.records);
-		if (!found.length) throw new Error("no address");
+		if (!found.length) {
+			lookupFailed = answers.some((a) => a.status === "failed");
+			throw new Error("no address");
+		}
 		return found.map((address) => ({ address, family: address.includes(":") ? 6 : 4 }));
 	}) as unknown as typeof lookup;
 	const response = await fetcher(`https://mta-sts.${domain}/.well-known/mta-sts.txt`, {
@@ -70,6 +74,7 @@ async function readPolicy(domain: string, resolve: Resolve, fetcher: Fetcher) {
 		timeoutMs: 5000,
 		resolve: addresses,
 	});
+	if (lookupFailed) return { unknown: true };
 	if (response.error) return { error: response.error.startsWith("more than 0") ? "it redirects" : response.error };
 	if (response.status !== 200) return { error: `it answered HTTP ${response.status}` };
 	const fields: Record<string, string[]> = Object.create(null);
@@ -103,15 +108,21 @@ export async function checkDomain(
 	]);
 	if (mx.status === "missing") return { failed: `${domain} does not exist in DNS.` };
 	if (mx.status === "failed") return failed("MX");
+	// A name with a CNAME can hold no other record, so none of the records this would suggest could be added.
+	if (mx.alias)
+		return {
+			failed: `${domain} is a CNAME (an alias of another name), so it cannot hold its own mail records. Check the domain used after the @ in your From address, often the parent domain.`,
+		};
 	if (apex.status === "failed") return failed("TXT (SPF)");
 	if (sts.status === "failed") return failed("MTA-STS");
 	if (tlsRpt.status === "failed") return failed("TLS-RPT");
 
-	// DMARC at the domain, else at the nearest parent that has one.
+	// DMARC at the domain, else at the nearest parent that has one. A very deep name skips the middle parents, so the
+	// registered domain is always reached.
 	const labels = domain.split(".");
+	const parents = labels.slice(1, -1).map((_, i) => labels.slice(i + 1).join("."));
 	let dmarc: Facts["dmarc"] = { at: domain, records: [] };
-	for (let i = 0; i <= Math.min(labels.length - 2, 3); i++) {
-		const at = labels.slice(i).join(".");
+	for (const at of [domain, ...parents.slice(-3)]) {
 		const answer = await resolve(`_dmarc.${at}`, "TXT");
 		if (answer.status === "failed") return failed("DMARC");
 		const records = answer.records.filter((r) => /^v\s*=\s*DMARC1\s*(;|$)/i.test(r));
@@ -131,6 +142,7 @@ export async function checkDomain(
 	if (!hosts.length) {
 		const answers = await Promise.all([resolve(domain, "A"), resolve(domain, "AAAA")]);
 		address = answers.some((a) => a.records.length > 0);
+		if (!address && answers.some((a) => a.status === "failed")) return failed("the address");
 	}
 
 	const names = [...new Set([...(selector ? [selector] : []), ...SELECTORS])];
@@ -143,9 +155,11 @@ export async function checkDomain(
 	);
 	if (selector && keys[0].failed) return failed("the DKIM selector");
 
+	const stsRecords = sts.records.filter((r) => /^v=STSv1\s*(;|$)/.test(r));
+	// Read before SPF, so a costly SPF record cannot use up the policy host's address lookups.
+	const policy = stsRecords.length === 1 && !nullMx ? await readPolicy(domain, resolve, fetcher) : undefined;
 	const spf = await evaluateSpf(apex.records.filter(isSpf), domain, resolve);
 
-	const stsRecords = sts.records.filter((r) => /^v=STSv1\s*(;|$)/.test(r));
 	return score({
 		domain,
 		selector,
@@ -160,7 +174,7 @@ export async function checkDomain(
 		dmarc,
 		mtaSts: {
 			records: stsRecords,
-			...(stsRecords.length === 1 && !nullMx && { policy: await readPolicy(domain, resolve, fetcher) }),
+			...(policy && { policy }),
 		},
 		tlsRpt: tlsRpt.records.filter((r) => /^v=TLSRPTv1\s*(;|$)/.test(r)),
 	});

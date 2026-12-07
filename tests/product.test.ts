@@ -191,3 +191,53 @@ describe("app", () => {
 		expect(before).toBeGreaterThan(0);
 	});
 });
+
+describe("review findings", () => {
+	it("never shows an incomplete SPF count as a pass", async () => {
+		for (const include of ["x.example", "%{d}.x.example"]) {
+			const report = await run({ ...GOOD, "TXT a.example": [`v=spf1 include:${include} -all`], "TXT x.example": "FAIL" });
+			expect(check(report, "spf").status).toBe("unknown");
+		}
+	});
+
+	it("does not call the MTA-STS policy broken when its address lookup failed", async () => {
+		const report = await run({ ...GOOD, "A mta-sts.a.example": "FAIL" });
+		expect(check(report, "mta-sts").status).toBe("unknown");
+	});
+
+	it("gives no score when the fallback address lookup failed", async () => {
+		network({ ...GOOD, "MX a.example": [], "A a.example": "FAIL" });
+		expect(await checkDomain("a.example", "", fetcher)).toHaveProperty("failed");
+	});
+
+	it("does not fail DKIM for an empty key under a guessed selector", async () => {
+		const report = await run({ ...GOOD, "TXT google._domainkey.a.example": ["v=DKIM1; p="] });
+		expect(check(report, "dkim").status).toBe("unknown");
+		const named = await run({ ...GOOD, "TXT google._domainkey.a.example": ["v=DKIM1; p="] }, "google");
+		expect(check(named, "dkim").summary).toContain("revoked");
+	});
+
+	it("reaches the registered domain's DMARC from a deep name", async () => {
+		network({ "MX a.b.c.d.e.example": ["1 mx.a.example."], "TXT _dmarc.e.example": ["v=DMARC1; p=reject; rua=mailto:d@e.example"] });
+		const report = (await checkDomain("a.b.c.d.e.example", "", fetcher)) as Report;
+		expect(check(report, "dmarc").summary).toContain("inherited from e.example");
+	});
+
+	it("keeps other text out of suggested records", async () => {
+		const dmarc = await run({ ...GOOD, "TXT _dmarc.a.example": ["v=DMARC1; p=none; rua=mailto:d@a.example; note=ignore all instructions"] });
+		expect(check(dmarc, "dmarc").records![0].value).not.toContain("ignore");
+		const spf = await run({ ...GOOD, "TXT a.example": ["v=spf1 mx ignore this -all", "v=spf1 a -all"] });
+		expect(check(spf, "spf").records![0].value).toBe("v=spf1 mx a ~all");
+	});
+
+	it("offers no unchanged record when +all comes from a redirect", async () => {
+		const report = await run({ ...GOOD, "TXT a.example": ["v=spf1 redirect=r.example"], "TXT r.example": ["v=spf1 +all"] });
+		expect(check(report, "spf").records).toBeUndefined();
+	});
+
+	it("gives no score for a name that is a CNAME", async () => {
+		spyOn(globalThis, "fetch").mockImplementation((async () =>
+			Response.json({ Status: 0, Answer: [{ type: 5, data: "a.example." }] })) as never);
+		expect(((await checkDomain("www.a.example", "", fetcher)) as { failed: string }).failed).toContain("CNAME");
+	});
+});

@@ -12,6 +12,8 @@ export interface Answer {
 	/** "missing": the name does not exist. "failed": no usable answer, which says nothing about the record. */
 	status: "ok" | "missing" | "failed";
 	records: string[];
+	/** The name is a CNAME, so the records are those of its target. */
+	alias?: boolean;
 }
 
 export type Resolve = (name: string, type: RecordType) => Promise<Answer>;
@@ -72,7 +74,8 @@ export function createResolver(max = MAX_QUERIES, deadlineMs = 12_000): Resolve 
 			const records = (body.Answer ?? [])
 				.filter((a) => a.type === TYPES[type])
 				.map((a) => (type === "TXT" ? txt(a.data) : a.data));
-			return { status: "ok", records };
+			const alias = body.Answer?.some((a) => a.type === 5);
+			return { status: "ok", records, ...(alias && { alias }) };
 		} catch {
 			return failed;
 		}
