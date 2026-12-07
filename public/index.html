@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email Domain Score: check SPF, DKIM, DMARC and MTA-STS</title>
+<meta name="description" content="Check a domain's MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT records and get the exact records to add.">
+<link rel="canonical" href="https://mail-score.flisk.si/">
+<meta property="og:title" content="Email Domain Score">
+<meta property="og:description" content="Is your domain's mail set up? A score and the exact DNS records to add.">
+<meta property="og:url" content="https://mail-score.flisk.si/">
+<meta property="og:site_name" content="Email Domain Score">
+<meta property="og:image" content="https://mail-score.flisk.si/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An envelope">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/product.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+<h1>Email Domain Score</h1>
+<p>Does mail from your domain go to spam, or can someone else send as you? Check MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT.</p>
+<form id="form" action="/" method="get">
+<label for="domain">Domain</label>
+<input id="domain" name="domain" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="example.com" required maxlength="253">
+<label for="selector">DKIM selector (optional)</label>
+<input id="selector" name="selector" type="text" autocapitalize="none" spellcheck="false" maxlength="100" aria-describedby="selector-help">
+<span class="note" id="selector-help">The s= value in the DKIM-Signature header of a message you sent.</span><br>
+<button type="submit">Check</button>
+</form>
+<noscript><p>This form needs JavaScript. The JSON API works without it: <code>/api/check?domain=example.com</code></p></noscript>
+<p id="status" role="status"></p>
+<div id="result" hidden>
+<h2 id="score" tabindex="-1"></h2>
+<ul id="checks"></ul>
+<div id="publish">
+<h2>Records to publish</h2>
+<p class="note">Replace anything in &lt;angle brackets&gt;. Change DMARC one step at a time and read its reports in between.</p>
+<div id="records"></div>
+</div>
+<h2>Found now</h2>
+<pre tabindex="0"><code id="found"></code></pre>
+</div>
+<h2>Use it from your assistant</h2>
+<p>Add this remote MCP server, no account or key:</p>
+<pre tabindex="0"><code>https://mail-score.flisk.si/mcp</code></pre>
+<p>Then ask: "Why does mail from example.com go to spam?"</p>
+<h2>What it cannot tell</h2>
+<p>It reads published records only. It sends no mail, so it cannot tell whether messages are really signed, delivered or put in spam. A DKIM key under an unusual selector is not found unless you give the selector.</p>
+</main>
+<footer><a href="https://github.com/flisk-sh/mail-score">Source (MIT)</a></footer>
+</body>
+</html>

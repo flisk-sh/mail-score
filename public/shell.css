@@ -1,0 +1,25 @@
+/* The page shell, shared by the products: light and dark, phone width first. */
+:root { color-scheme: light dark; --bg: #fbfbfa; --panel: #fff; --text: #1a1a1a; --muted: #5a5a57; --line: #d6d6d1; --accent: #1d4ed8; --on-accent: #fff; --ok: #166534; --warn: #854d0e; --bad: #b91c1c; }
+@media (prefers-color-scheme: dark) {
+	:root { --bg: #121212; --panel: #1b1b1b; --text: #ececea; --muted: #a8a8a3; --line: #3a3a37; --accent: #93b4ff; --on-accent: #10131c; --ok: #6ee7a0; --warn: #facc6b; --bad: #fca5a5; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.55 system-ui, sans-serif; }
+main, footer { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem; }
+h1 { font-size: 1.7rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; margin-top: 2rem; }
+a { color: var(--accent); }
+label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; }
+input, button { font: inherit; padding: .6rem .8rem; border-radius: .4rem; border: 1px solid var(--line); min-height: 2.75rem; }
+input { flex: 1 1 14rem; min-width: 0; background: var(--panel); color: var(--text); }
+button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+button:disabled { opacity: .6; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: .4rem; padding: .8rem; overflow-x: auto; font-size: .85rem; }
+ul { padding-left: 1.2rem; }
+li { margin-bottom: .4rem; overflow-wrap: anywhere; }
+.note, footer { color: var(--muted); font-size: .9rem; }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }
+.broken { color: var(--bad); }

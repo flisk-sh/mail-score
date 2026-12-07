@@ -1,0 +1,17 @@
+{
+  "name": "mail-score",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "npx wrangler@4 dev --port 8793",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "build": "bunx wrangler@4 deploy --dry-run"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "typescript": "^7.0.2"
+  }
+}

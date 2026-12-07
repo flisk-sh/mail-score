@@ -1,0 +1,8 @@
+.pass { color: var(--ok); }
+.partial { color: var(--warn); }
+.fail { color: var(--bad); }
+.unknown, .not-needed { color: var(--muted); }
+#form label { margin-top: .8rem; }
+#form button { margin-top: .8rem; }
+#form input { width: 100%; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
