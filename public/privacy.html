@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Email Domain Score</title>
+<meta name="description" content="What Email Domain Score receives, where it sends it, and how long it keeps it.">
+<link rel="canonical" href="https://mail-score.flisk.si/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<main>
+<h1>Privacy</h1>
+<p>This covers the page, the JSON API and the MCP server of Email Domain Score.</p>
+
+<h2>What it receives</h2>
+<ul>
+<li>The domain to check, an optional DKIM selector, and whether to skip the cache.</li>
+<li>Your IP address, as with any web request. Through an assistant, this is usually the address of the assistant provider's servers, not yours.</li>
+</ul>
+<p>Enter a domain, not an email address. From an address, only the domain is checked, but the whole text still reaches the server. On the web page it is also part of the request address and of your browser's history.</p>
+<p>There is no account, key or database, and the check uses no AI model. It sends and reads no mail. These pages set no cookies and load no scripts from other sites.</p>
+
+<h2>Where it sends data</h2>
+<ul>
+<li>Cloudflare's DNS over HTTPS resolver (<code>cloudflare-dns.com</code>) gets the DNS names to look up. They contain the domain and the selector, and include names that the domain's records point to. To answer, the resolver may ask the name servers of those names.</li>
+<li>If the domain publishes an MTA-STS record, the server at <code>mta-sts.&lt;your domain&gt;</code> gets one request for the policy file. The request names this service in its user agent. This service does not put your IP address in it.</li>
+</ul>
+<p>If you use it from an assistant, the assistant gets the result, and its provider's privacy terms apply to it.</p>
+
+<h2>Cache</h2>
+<p>A result with a score is cached under the domain and selector for up to 10 minutes, in the server's memory and in Cloudflare's cache. It holds the mail records found, which can include report email addresses published in DNS. Anyone who checks the same domain and selector in that time may get the cached result. An expired result is not used again, but can stay in memory until it is replaced or the server instance stops.</p>
+
+<h2>Rate limiting</h2>
+<p>Uncached checks are limited per hour. To count them, the server keeps your IPv4 address, or the first half (/64) of your IPv6 address, with a count and a start time. This is held only in the memory of a server instance. The count restarts after an hour, but the entry can stay in memory until the instance stops or old entries are cleared.</p>
+
+<h2>Logs and hosting</h2>
+<p>The code writes a log entry only for an unexpected internal error: the error itself, which could contain part of the request.</p>
+<p>The service runs on Cloudflare, which handles every request and can record request data such as IP addresses and request addresses in its own logs and statistics. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>.</p>
+
+<h2>Contact</h2>
+<p>Reach us through <a href="https://flisk.si/">flisk.si</a>.</p>
+</main>
+<footer>
+<a href="/">Email Domain Score</a>
+</footer>
+</body>
+</html>

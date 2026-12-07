@@ -26,6 +26,8 @@ Once it is deployed (the address does not answer yet): a remote MCP server, Stre
 
 JSON API: `GET /api/check?domain=example.com` (optional `&dkim_selector=s1`, `&fresh=1` skips the cache).
 
+Two prompts, `check_my_domain` and `can_my_domain_be_spoofed`, start a check. Privacy: `/privacy`.
+
 ## Score
 
 | Check | Points | Notes |
