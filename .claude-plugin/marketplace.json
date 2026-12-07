@@ -1,0 +1,15 @@
+{
+  "name": "flisk-mail-score",
+  "description": "Flisk's Email Domain Score plugin. Why does mail go to spam, or can someone send as your domain? Checks MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT: a score out of 100 and the records to add. Free, no account.",
+  "owner": {
+    "name": "Flisk",
+    "url": "https://flisk.sh"
+  },
+  "plugins": [
+    {
+      "name": "mail-score",
+      "source": "./plugins/mail-score",
+      "description": "Why does mail go to spam, or can someone send as your domain? Checks MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT: a score out of 100 and the records to add. Free, no account."
+    }
+  ]
+}

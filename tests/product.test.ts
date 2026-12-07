@@ -241,3 +241,31 @@ describe("review findings", () => {
 		expect(((await checkDomain("www.a.example", "", fetcher)) as { failed: string }).failed).toContain("CNAME");
 	});
 });
+
+describe("worst-case records", () => {
+	it("stays cheap with huge records and a policy file full of spaces", async () => {
+		const huge = `v=spf1 ${"ip4:192.0.2.1 ".repeat(3500)}-all`;
+		const zone: Record<string, string[]> = { ...GOOD, "TXT a.example": [`v=spf1 ${"include:big.example ".repeat(10)}-all`], "TXT big.example": [huge], "TXT _dmarc.a.example": [`v=DMARC1; p=none; ${"x=1;".repeat(10_000)}`] };
+		zone["MX a.example"] = Array.from({ length: 500 }, (_, i) => `${i} m${i}.a.example.`);
+		const started = performance.now();
+		const report = await run(zone, "", () => new Response(`version: STSv1\nmx: a${" ".repeat(60_000)}b`));
+		expect(performance.now() - started).toBeLessThan(500);
+		expect(check(report, "spf").status).toBe("unknown");
+		expect(report.found.filter((l) => l.startsWith("MX: ")).length).toBe(10);
+		expect(check(report, "mta-sts").records![0].value.match(/^mx: /gm)!.length).toBe(20);
+	});
+
+	it("reads a policy line with a line separator after many spaces in linear time", async () => {
+		const started = performance.now();
+		await run(GOOD, "", () => new Response(`version: STSv1\nmx: ${" ".repeat(60_000)}x\u2028y`));
+		expect(performance.now() - started).toBeLessThan(500);
+	});
+
+	it("stops reading when all answers together are too large", async () => {
+		network(Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`TXT n${i}.example`, ["x".repeat(60_000)]])));
+		const resolve = createResolver();
+		const statuses = [];
+		for (let i = 0; i < 6; i++) statuses.push((await resolve(`n${i}.example`, "TXT")).status);
+		expect(statuses).toEqual(["ok", "ok", "ok", "ok", "failed", "failed"]);
+	});
+});

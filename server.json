@@ -5,10 +5,6 @@
   "description": "Check a domain's MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT, with the records to add. Free.",
   "version": "1.0.0",
   "websiteUrl": "https://mail-score.flisk.si/",
-  "repository": {
-    "url": "https://github.com/flisk-sh/mail-score",
-    "source": "github"
-  },
   "remotes": [
     {
       "type": "streamable-http",

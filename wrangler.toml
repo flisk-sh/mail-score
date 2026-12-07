@@ -7,8 +7,8 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = false
 
-# Not enabled yet. The Cache API only keeps entries on a custom domain, not on workers.dev.
-# routes = [{ pattern = "mail-score.flisk.si", custom_domain = true }]
+# The Cache API only keeps entries on a custom domain, not on workers.dev.
+routes = [{ pattern = "mail-score.flisk.si", custom_domain = true }]
 
 # The page, styles, script and icons: served without running the Worker, so they cost none of the daily requests.
 [assets]

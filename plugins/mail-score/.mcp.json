@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mail-score": {
+      "type": "http",
+      "url": "https://mail-score.flisk.si/mcp"
+    }
+  }
+}

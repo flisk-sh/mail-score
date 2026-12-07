@@ -16,10 +16,13 @@ The intended host is `mail-score.flisk.si`. It is not deployed yet.
 
 ## Connect
 
-Remote MCP server, Streamable HTTP, no authentication: `https://mail-score.flisk.si/mcp`
+Once it is deployed (the address does not answer yet): a remote MCP server, Streamable HTTP, no authentication, at
+`https://mail-score.flisk.si/mcp`
 
 - Claude Code: `claude mcp add --transport http mail-score https://mail-score.flisk.si/mcp`
 - claude.ai: Settings, Connectors, Add custom connector, paste the address.
+- Claude Code plugin (the tool and a short skill), for those with access to this repository:
+  `/plugin marketplace add flisk-sh/mail-score`, then `/plugin install mail-score@flisk-mail-score`.
 
 JSON API: `GET /api/check?domain=example.com` (optional `&dkim_selector=s1`, `&fresh=1` skips the cache).
 
@@ -47,7 +50,9 @@ DMARC advice moves one step at a time: monitor with `p=none` and read the report
 ## Limits
 
 - DNS comes from `https://cloudflare-dns.com/dns-query`: at most 44 queries a check, 4 s each, 12 s together,
-  64 KB an answer.
+  64 KB an answer, 256 KB for all answers together.
+- An SPF record over 4096 characters is not read (SPF is then "unknown"), DKIM and DMARC records are cut to that
+  length, and only the first 20 MX hosts are used.
 - SPF recursion stops at depth 10 or after about 30 lookups; the count is then reported as "at least".
 - The only other request is `https://mta-sts.<domain>/.well-known/mta-sts.txt`: 64 KB, 5 s, no redirects, public
   addresses only.

@@ -6,6 +6,8 @@ export const LOOKUP_LIMIT = 10;
 /** Recursion and work caps: a hostile record must not use up the Worker. */
 const MAX_DEPTH = 10;
 const MAX_COUNT = 30;
+/** A longer record is not read: one that is included many times would be split again each time. */
+export const MAX_RECORD = 4096;
 
 export interface Spf {
 	/** Every v=spf1 record at the domain; more than one is an error. */
@@ -66,6 +68,11 @@ export async function evaluateSpf(records: string[], domain: string, resolve: Re
 	}
 
 	async function walk(record: string, depth: number): Promise<Spf["all"]> {
+		if (record.length > MAX_RECORD) {
+			out.partial = true;
+			out.details.push(`not read (longer than ${MAX_RECORD} characters)`);
+			return;
+		}
 		let redirect: string | undefined;
 		for (const term of record.split(/\s+/).slice(1)) {
 			if (!term) continue;

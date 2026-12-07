@@ -119,7 +119,7 @@ function spfCheck(facts: Facts): Check {
 			status: "unknown",
 			points: 0,
 			max: 30,
-			summary: `SPF is published, but not every include: or redirect= could be followed (a failed lookup or a macro), so whether it is within ${LOOKUP_LIMIT} DNS lookups is not known. It does not count in the score.`,
+			summary: `SPF is published, but not every include: or redirect= could be followed (a failed lookup, a macro or an overlong record), so whether it is within ${LOOKUP_LIMIT} DNS lookups is not known. It does not count in the score.`,
 			fix: "Check again; if a name keeps failing, check that every include: and redirect= resolves.",
 		};
 	if (spf.all !== "-" && spf.all !== "~") {

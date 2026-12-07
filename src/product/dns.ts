@@ -4,6 +4,8 @@
 export const DOH = "https://cloudflare-dns.com/dns-query";
 export const MAX_QUERIES = 44;
 const MAX_ANSWER_BYTES = 64 * 1024;
+/** All answers of one check together, so many large records cannot use up the Worker's CPU time. */
+const MAX_TOTAL_BYTES = 256 * 1024;
 const TYPES = { A: 1, MX: 15, TXT: 16, AAAA: 28 } as const;
 
 export type RecordType = keyof typeof TYPES;
@@ -31,7 +33,7 @@ export function txt(data: string): string {
 		.join("");
 }
 
-async function readAnswer(response: Response): Promise<string> {
+async function readAnswer(response: Response, count: (bytes: number) => number): Promise<string> {
 	const reader = response.body?.getReader();
 	if (!reader) return "";
 	const decoder = new TextDecoder();
@@ -41,7 +43,7 @@ async function readAnswer(response: Response): Promise<string> {
 		const { done, value } = await reader.read();
 		if (done) return text + decoder.decode();
 		size += value.byteLength;
-		if (size > MAX_ANSWER_BYTES) {
+		if (size > MAX_ANSWER_BYTES || count(value.byteLength) > MAX_TOTAL_BYTES) {
 			await reader.cancel();
 			throw new Error("answer too large");
 		}
@@ -54,6 +56,8 @@ export function createResolver(max = MAX_QUERIES, deadlineMs = 12_000): Resolve 
 	const asked = new Map<string, Promise<Answer>>();
 	const deadline = AbortSignal.timeout(deadlineMs);
 	const failed: Answer = { status: "failed", records: [] };
+	let total = 0;
+	const count = (bytes: number) => (total += bytes);
 
 	async function query(name: string, type: RecordType): Promise<Answer> {
 		try {
@@ -65,7 +69,7 @@ export function createResolver(max = MAX_QUERIES, deadlineMs = 12_000): Resolve 
 				await response.body?.cancel();
 				return failed;
 			}
-			const body = JSON.parse(await readAnswer(response)) as {
+			const body = JSON.parse(await readAnswer(response, count)) as {
 				Status: number;
 				Answer?: { type: number; data: string }[];
 			};
