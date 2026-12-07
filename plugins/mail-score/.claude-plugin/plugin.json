@@ -1,0 +1,22 @@
+{
+  "name": "mail-score",
+  "displayName": "Email Domain Score",
+  "version": "1.0.0",
+  "description": "Why does mail go to spam, or can someone send as your domain? Checks MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT: a score out of 100 and the records to add. Free, no account.",
+  "author": {
+    "name": "Flisk",
+    "url": "https://flisk.sh"
+  },
+  "license": "MIT",
+  "keywords": [
+    "email",
+    "spf",
+    "dkim",
+    "dmarc",
+    "mta-sts",
+    "deliverability",
+    "spam",
+    "mcp"
+  ],
+  "icon": "./.claude-plugin/icon.png"
+}
