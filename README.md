@@ -21,12 +21,12 @@ Once it is deployed (the address does not answer yet): a remote MCP server, Stre
 
 - Claude Code: `claude mcp add --transport http mail-score https://mail-score.flisk.si/mcp`
 - claude.ai: Settings, Connectors, Add custom connector, paste the address.
-- Claude Code plugin (the tool and a short skill), for those with access to this repository:
+- Claude Code plugin (the tool and a short skill):
   `/plugin marketplace add flisk-sh/mail-score`, then `/plugin install mail-score@flisk-mail-score`.
 
 JSON API: `GET /api/check?domain=example.com` (optional `&dkim_selector=s1`, `&fresh=1` skips the cache).
 
-Two prompts, `check_my_domain` and `can_my_domain_be_spoofed`, start a check. Privacy: `/privacy`.
+Privacy: `/privacy`.
 
 ## Score
 

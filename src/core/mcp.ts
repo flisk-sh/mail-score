@@ -32,23 +32,11 @@ export interface Tool {
 	run(args: Record<string, unknown>): Promise<string | { error: string }>;
 }
 
-export interface Prompt {
-	definition: {
-		name: string;
-		title: string;
-		description: string;
-		arguments: { name: string; description: string; required: boolean }[];
-	};
-	/** The user message, or undefined when an argument is missing or not usable. */
-	get(args: Record<string, unknown>): string | undefined;
-}
-
 export interface McpServer {
 	info: { name: string; title: string; version: string };
 	/** Models pick tools from this text, so lead with the question a person asks. */
 	instructions: string;
 	tools: Tool[];
-	prompts?: Prompt[];
 }
 
 interface JsonRpcRequest {
@@ -174,7 +162,6 @@ async function handleOne(
 				}
 			: result,
 	});
-	const capabilities = { tools: {}, ...(server.prompts && { prompts: {} }) };
 	switch (method) {
 		case "initialize": {
 			const asked = String(params?.protocolVersion ?? "");
@@ -183,7 +170,7 @@ async function handleOne(
 				protocolVersion: LEGACY_VERSIONS.includes(asked)
 					? asked
 					: LEGACY_VERSIONS[0],
-				capabilities,
+				capabilities: { tools: {} },
 				serverInfo: server.info,
 				instructions: server.instructions,
 			});
@@ -196,7 +183,7 @@ async function handleOne(
 				result: {
 					resultType: "complete",
 					supportedVersions: PROTOCOL_VERSIONS,
-					capabilities,
+					capabilities: { tools: {} },
 					instructions: server.instructions,
 					_meta: { [META_SERVER_INFO]: server.info },
 					...CACHE_HINT,
@@ -207,20 +194,6 @@ async function handleOne(
 		case "tools/list": {
 			const tools = server.tools.map((t) => t.definition);
 			return ok(modern ? { tools, ...CACHE_HINT } : { tools });
-		}
-		case "prompts/list": {
-			const prompts = (server.prompts ?? []).map((p) => p.definition);
-			return ok(modern ? { prompts, ...CACHE_HINT } : { prompts });
-		}
-		case "prompts/get": {
-			const prompt = server.prompts?.find((p) => p.definition.name === params?.name);
-			const text = prompt?.get((params?.arguments as Record<string, unknown>) ?? {});
-			if (!prompt || text === undefined)
-				return rpcError(id, -32602, "Unknown prompt, or an argument is missing or not valid");
-			return ok({
-				description: prompt.definition.description,
-				messages: [{ role: "user", content: { type: "text", text } }],
-			});
 		}
 		case "tools/call": {
 			const tool = server.tools.find((t) => t.definition.name === params?.name);
