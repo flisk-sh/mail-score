@@ -1,0 +1,18 @@
+# GEL guards (flisk-sh/gel). The Bump GEL pins workflow there moves this pin; do not edit it by hand.
+name: GEL
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gel-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  gel:
+    permissions: { contents: read, checks: read, pull-requests: read }
+    uses: flisk-sh/gel/.github/workflows/gel.yml@3cbc1f16d58f83d7d0df27fd102c1a75d225d032 # main
+    with: { gel_ref: 3cbc1f16d58f83d7d0df27fd102c1a75d225d032 }
