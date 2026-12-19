@@ -8,6 +8,9 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+  # flisk-sh/secrets starts this after it stores a new token (ADR-0028)
+  repository_dispatch:
+    types: [deploy-token-rotated]
 permissions:
   contents: read
 concurrency:
@@ -15,7 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'repository_dispatch') || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
