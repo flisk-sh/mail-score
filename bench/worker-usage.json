@@ -1,0 +1,12 @@
+{
+  "measuredAt": "2026-12-19T21:37:35.725Z",
+  "day": "2026-12-18",
+  "dailyLimit": 100000,
+  "scripts": [
+    {
+      "script": "mail-score",
+      "requests": 81,
+      "errors": 0
+    }
+  ]
+}
