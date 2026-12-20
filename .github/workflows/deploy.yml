@@ -38,7 +38,7 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - name: Deploy the Worker
         # Checks the live site and rolls back a deploy that broke it (flisk-sh/.github ADR-0001). Added by flisk-sh/gel.
-        uses: flisk-sh/.github/actions/safe-deploy@main
+        uses: flisk-sh/.github/actions/safe-deploy@72b0d873614fe6a918f9e5b9025a7320661fd190 # main
         with:
           url: https://mail-score.flisk.si
           wrangler: bunx wrangler@4
