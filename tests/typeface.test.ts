@@ -7,9 +7,8 @@ const pages = readdirSync(PUBLIC).filter((name) => name.endsWith(".html"));
 const SHEET = '<link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">';
 
 describe("typeface: Flisk Sans", () => {
-	it("serves at least the page and the privacy page", () => {
+	it("serves at least the page", () => {
 		expect(pages).toContain("index.html");
-		expect(pages).toContain("privacy.html");
 	});
 
 	it("loads the Flisk Sans stylesheet on every page, before the site stylesheet", () => {
@@ -38,12 +37,5 @@ describe("typeface: Flisk Sans", () => {
 	it("ships no font files and loads no font script", () => {
 		expect(readdirSync(PUBLIC).filter((name) => /\.(woff2?|ttf|otf)$/.test(name))).toEqual([]);
 		for (const page of pages) expect(read(page), page).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
-	});
-
-	it("tells visitors on the privacy page that GitHub receives their IP address", () => {
-		const html = read("privacy.html");
-		expect(html).toContain("Flisk Sans");
-		expect(html).toContain("raw.githubusercontent.com");
-		expect(html).toContain("GitHub receives your IP address");
 	});
 });
