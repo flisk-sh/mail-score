@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' https://flisk.si; font-src https://raw.githubusercontent.com; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://flisk.si https://flisk.sh; style-src 'self' https://flisk.si 'unsafe-inline'; font-src https://raw.githubusercontent.com; img-src 'self' https://flisk.si; connect-src 'self' https://analytics.flisk.si; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

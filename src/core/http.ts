@@ -6,7 +6,7 @@ import { handleMcp, isModern, type McpServer, versionError } from "./mcp";
 const MAX_BODY = 16_384;
 
 export const SECURITY_HEADERS: Record<string, string> = {
-	"content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+	"content-security-policy": "default-src 'none'; frame-ancestors 'none'; script-src https://flisk.si https://flisk.sh; style-src https://flisk.si 'unsafe-inline'; img-src https://flisk.si; font-src https://raw.githubusercontent.com; connect-src https://analytics.flisk.si",
 	"strict-transport-security": "max-age=31536000; includeSubDomains",
 	"x-content-type-options": "nosniff",
 	"x-frame-options": "DENY",
