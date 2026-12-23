@@ -4,8 +4,9 @@
 	:root { --bg: #121212; --panel: #1b1b1b; --text: #ececea; --muted: #a8a8a3; --line: #3a3a37; --accent: #93b4ff; --on-accent: #10131c; --ok: #6ee7a0; --warn: #facc6b; --bad: #fca5a5; }
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.55 system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.55 "Flisk Sans", system-ui, sans-serif; letter-spacing: normal; }
 main, footer { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem; }
+h1, h2, h3 { font-weight: 450; letter-spacing: -0.016em; }
 h1 { font-size: 1.7rem; line-height: 1.2; }
 h2 { font-size: 1.15rem; margin-top: 2rem; }
 a { color: var(--accent); }
