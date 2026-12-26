@@ -4,7 +4,7 @@ Does mail from your domain go to spam, or can someone else send as you? One tool
 `check_email_domain(domain, dkim_selector?)`, reads the domain's MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT records and
 answers with a 0-100 score and the exact records to add. No account, key, database or AI model.
 
-The intended host is `mail-score.flisk.si`. It is not deployed yet.
+Live at https://mail-score.flisk.si.
 
 ## What to ask
 
@@ -16,7 +16,9 @@ The intended host is `mail-score.flisk.si`. It is not deployed yet.
 
 ## Connect
 
-Once it is deployed (the address does not answer yet): a remote MCP server, Streamable HTTP, no authentication, at
+<a href="https://mcps.flisk.si/#mail-score"><img width="380" height="200" src="https://mcps.flisk.si/card/mail-score.svg" alt="Email Domain Score MCP server"></a>
+
+A remote MCP server, Streamable HTTP, no authentication, at
 `https://mail-score.flisk.si/mcp`
 
 - Claude Code: `claude mcp add --transport http mail-score https://mail-score.flisk.si/mcp`
