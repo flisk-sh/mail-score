@@ -1,3 +1,5 @@
 User-agent: *
 Disallow: /api/
 Allow: /
+
+Sitemap: https://mail-score.flisk.si/sitemap.xml
