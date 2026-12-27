@@ -27,6 +27,7 @@ A remote MCP server, Streamable HTTP, no authentication, at
   `/plugin marketplace add flisk-sh/mail-score`, then `/plugin install mail-score@flisk-mail-score`.
 
 JSON API: `GET /api/check?domain=example.com` (optional `&dkim_selector=s1`, `&fresh=1` skips the cache).
+Every call and answer: `/openapi.json` (`public/openapi.json`). Everybody together may start 5,000 new checks a day.
 
 Privacy: `/privacy`.
 

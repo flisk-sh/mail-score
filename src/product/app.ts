@@ -43,13 +43,13 @@ const TOOL = {
 	},
 };
 
-export function createApp(deps: { fetcher: Fetcher; cache?: SharedCache }): App {
+export function createApp(deps: { fetcher: Fetcher; cache?: SharedCache; dayWait?: () => Promise<number> }): App {
 	const cached = createChecker<Report | Failed>(
 		(key) => {
 			const [domain, selector] = key.split("|");
 			return checkDomain(domain, selector, deps.fetcher);
 		},
-		{ cache: deps.cache, keep: (r: Report | Failed) => "score" in r },
+		{ cache: deps.cache, dayWait: deps.dayWait, keep: (r: Report | Failed) => "score" in r },
 	);
 	/** The report, or why there is none and the HTTP status that says so. */
 	async function check(
