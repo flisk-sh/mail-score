@@ -1,5 +1,6 @@
 // One check, cached and rate limited, shared by the MCP tool and the JSON API. No database: the Cache API keeps
 // reports per data centre, a small map keeps them per isolate, and the rate limit lives in the isolate's memory.
+import { dayRefusal } from "./daily";
 import { isAnthropicOutbound, RateLimiter, rateKey, Slots, TtlCache } from "./guard";
 
 /** The part of the Workers Cache API used here; `caches.default` fits it. */
@@ -22,6 +23,8 @@ export interface CheckerOptions {
 	/** The same for Anthropic's outbound addresses, which many unrelated people share. */
 	perHourShared?: number;
 	concurrent?: number;
+	/** Seconds until everybody together may start new checks again, or 0 (core/daily.ts). Asked once for each new check. */
+	dayWait?: () => Promise<number>;
 	/** False for an answer that must not be kept, such as a failed lookup. */
 	keep?: (report: never) => boolean;
 }
@@ -36,6 +39,7 @@ export function createChecker<T extends object>(
 		perHour = 60,
 		perHourShared = 600,
 		concurrent = 8,
+		dayWait,
 		keep,
 	} = options;
 	const own = new RateLimiter(perHour, 3600_000);
@@ -64,7 +68,12 @@ export function createChecker<T extends object>(
 				status: 429,
 				retryAfter: wait,
 			};
-		const report = await slots.run(() => run(key));
+		let day = 0;
+		const report = await slots.run(async () => {
+			day = (await dayWait?.()) ?? 0;
+			return day ? undefined : run(key);
+		});
+		if (day) return dayRefusal(day);
 		if (!report)
 			return {
 				error: "Busy with other checks. Try again in a few seconds.",

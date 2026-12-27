@@ -1,4 +1,4 @@
-# Cloudflare Workers, free plan. No bindings, no secrets.
+# Cloudflare Workers, free plan. No secrets.
 name = "mail-score"
 main = "src/worker.ts"
 compatibility_date = "2026-10-01"
@@ -13,6 +13,15 @@ routes = [{ pattern = "mail-score.flisk.si", custom_domain = true }]
 # The page, styles, script and icons: served without running the Worker, so they cost none of the daily requests.
 [assets]
 directory = "./public"
+
+# New checks a day over all callers (src/core/daily.ts), one number. Deploy creates the object.
+[[durable_objects.bindings]]
+name = "DAILY"
+class_name = "DailyChecks"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyChecks"]
 
 # Stored logs: errors and console lines, not a record of every request (invocation_logs).
 [observability.logs]

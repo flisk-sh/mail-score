@@ -1,0 +1,17 @@
+# Email Domain Score
+
+> Reads the public DNS records of a domain and says if its mail is set up well, with a score from 0 to 100 and the records to add. It sends no mail. Free, without an account or a key.
+
+## API
+
+- [Description of the API](https://mail-score.flisk.si/openapi.json): OpenAPI 3.1, every call with its answers
+- [Example](https://mail-score.flisk.si/api/check?domain=example.com)
+
+## For agents
+
+- MCP server without sign-in: `https://mail-score.flisk.si/mcp` (Streamable HTTP)
+
+## More
+
+- [Source code](https://github.com/flisk-sh/mail-score)
+- [All Flisk APIs](https://platform.flisk.si/apis)
