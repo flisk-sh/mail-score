@@ -2,5 +2,13 @@
   "status": "production",
   "owner": "odykyi",
   "mode": "report",
-  "mcp_server": { "url": "https://mail-score.flisk.si/mcp" }
+  "mcp_server": {
+    "url": "https://mail-score.flisk.si/mcp"
+  },
+  "guards": {
+    "mcp-server": "block"
+  },
+  "enforce": [
+    "mcp-server"
+  ]
 }
