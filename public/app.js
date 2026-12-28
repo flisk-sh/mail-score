@@ -120,5 +120,5 @@ if (asked.get("domain")) {
 	$("domain").value = asked.get("domain");
 	$("selector").value = asked.get("dkim_selector") ?? "";
 	$("more").open = Boolean($("selector").value);
-	run();
+	void run(); // run() shows its own errors
 } else placeholders();
