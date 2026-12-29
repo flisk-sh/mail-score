@@ -1,8 +1,105 @@
-.pass { color: var(--ok); }
+/* The page: a domain on the left, what a mail server sees of it on the right. The look is that of gel.flisk.si. */
+/* The pixel letters are GEL's file, at one commit, so nothing is copied here. */
+:root { --acc: light-dark(#1d4ed8, #9db8ff); }
+@font-face { font-family: Handjet; src: url(https://raw.githubusercontent.com/flisk-sh/gel/ad4ab189d0234542ebc16a4559298b046ad6f2b5/site/public/assets/handjet.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+[hidden] { display: none !important; }
+.skip { position: absolute; left: -9999px; top: 8px; z-index: 99; padding: 8px 14px; background: var(--ink); color: var(--paper); font-weight: 600; }
+.skip:focus { left: 8px; }
+main { max-width: none; padding: 0; }
+main:focus { outline: 0; }
+footer { max-width: 1232px; padding: 24px calc(var(--pad) - 24px); }
+.hd { border-bottom: 1px solid var(--line); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; min-height: 64px; max-width: 1280px; margin: 0 auto; padding: 0 var(--pad); font-size: 14px; }
+.brand { padding: 12px 0; font-size: 17px; font-weight: 600; letter-spacing: -.02em; text-decoration: none; }
+.top nav { display: flex; gap: 22px; }
+.top nav a { padding: 12px 0; text-decoration: none; white-space: nowrap; }
+.top nav a:hover { box-shadow: inset 0 -2px 0 var(--acc); }
+section { position: relative; border-bottom: 1px solid var(--line); }
+.wrap { position: relative; max-width: 1232px; margin: auto; padding: 72px calc(var(--pad) - 24px); border-inline: 1px solid var(--line); }
+h1 { margin: 0; font-size: clamp(42px, 4.2vw, 52px); line-height: 1; font-weight: 400; letter-spacing: -.05em; }
+.px { display: block; font-family: Handjet, sans-serif; font-weight: 520; font-size: 1.13em; line-height: .9; letter-spacing: -.02em; color: var(--acc); font-variation-settings: "ELSH" 2, "ELGR" 1; }
+h2 { margin: 0 0 24px; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.08; font-weight: 400; letter-spacing: -.04em; }
+h2:focus { outline: 0; }
+h3 { margin: 0 0 12px; font-size: 20px; line-height: 1.2; font-weight: 500; letter-spacing: -.02em; }
+.cap { margin: 0 0 16px; font: 500 12px/1.4 var(--mono); letter-spacing: .09em; text-transform: uppercase; color: var(--dim); }
+code { font-family: var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; }
+.duo { display: grid; gap: 40px 56px; }
+.duo > * { min-width: 0; }
+
+/* the question */
+.hero .wrap { padding-block: 40px 56px; background: radial-gradient(circle, var(--dot) 1.05px, transparent 1.35px) 6px 6px / 21.6px 21.6px; }
+.stage { display: grid; gap: 40px; }
+.stage > * { min-width: 0; }
+.lede { margin: 20px 0 24px; max-width: 36ch; font-size: 18px; color: var(--dim); }
+label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+.row { display: flex; gap: 8px; }
+input, .btn { font: inherit; min-height: 52px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); color: var(--ink); }
+input { flex: 1; min-width: 0; padding: 10px 16px; border-color: light-dark(#8d8f84, #6d7167); }
+input::placeholder { color: var(--dim); opacity: 1; }
+.btn { display: inline-flex; align-items: center; padding: 10px 22px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.btn { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn:disabled { opacity: .6; }
+.try { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; font-size: 14px; color: var(--dim); }
+.try button { min-height: 36px; padding: 6px 12px; font: 500 14px/1 var(--mono); color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+.try button:hover { border-color: var(--ink); }
+#status { min-height: 24px; margin: 16px 0 0; }
+#verdict { padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; }
+#score { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+#score b { font: 500 52px/.9 Handjet, var(--mono); color: var(--acc); }
+.ask .note { max-width: 44ch; }
+#shown > * + * { margin-top: 20px; }
+.card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 30px -26px #0009; overflow: hidden; }
+.sk { display: block; height: .8em; border-radius: 4px; background: var(--line); max-width: 100%; }
+.wait .sk { animation: wait 1.1s ease-in-out infinite alternate; }
+@keyframes wait { to { opacity: .4; } }
+.copy { min-height: 36px; padding: 6px 12px; font: 500 14px/1 "Flisk Sans", system-ui, sans-serif; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+.copy:hover { border-color: var(--ink); }
+summary { cursor: pointer; }
+details.note { margin-top: 16px; }
+details.note ul { padding-left: 1.2rem; overflow-wrap: anywhere; }
+#facts { margin: 6px 0 0; font-size: 14px; color: var(--dim); overflow-wrap: anywhere; }
+#more { margin-top: 12px; }
+#more label { margin-top: 12px; color: var(--ink); }
+#more input { width: 100%; font-size: 16px; }
+#more p { margin: 6px 0 0; }
+
+/* the fake message, and what is asked of a mail server */
+.pass, .ok { color: var(--ok); }
 .partial { color: var(--warn); }
-.fail { color: var(--bad); }
-.unknown, .not-needed { color: var(--muted); }
-#form label { margin-top: .8rem; }
-#form button { margin-top: .8rem; }
-#form input { width: 100%; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fail, .bad { color: var(--bad); }
+.unknown, .not-needed { color: var(--dim); }
+.fake { display: grid; }
+.fake p { margin: 0; }
+.mail { position: relative; padding: 20px 24px; }
+.from { padding: 4px 0; overflow-wrap: anywhere; }
+.from span:first-child { display: inline-block; width: 5rem; color: var(--dim); font-size: 14px; }
+.from .sk { display: inline-block; vertical-align: middle; }
+.fake .stamp { position: absolute; top: 18px; right: 20px; padding: 2px 10px 4px; border: 2px solid var(--bad); border-radius: 6px; font: 500 24px/1 Handjet, var(--mono); color: var(--bad); transform: rotate(6deg); background: var(--card); }
+.does { display: flex; flex-direction: column; gap: 6px; padding: 18px 24px 20px; background: var(--alt); border-top: 1px solid var(--line); }
+.does span { font-size: 14px; color: var(--dim); }
+.does strong { font-size: 26px; font-weight: 400; line-height: 1.15; letter-spacing: -.03em; }
+.does .sk { height: 22px; margin: 4px 0; }
+
+/* the records */
+.checks { margin: 0; padding: 0 24px; list-style: none; }
+.checks > li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 4px 0; padding: 18px 0; }
+.checks > li + li { border-top: 1px solid var(--line); }
+.id { padding-top: 4px; font: 500 13px/1.4 var(--mono); color: var(--dim); }
+.checks h3 { margin: 0 0 6px; font-size: 18px; }
+.checks p { margin: 0; overflow-wrap: anywhere; }
+.checks .fix { margin-top: 6px; font-size: 14px; color: var(--dim); }
+.checks p > span { font-weight: 500; }
+.checks .sk { margin: 6px 0; }
+.record { margin-top: 14px; font-size: 14px; }
+.record pre { margin: 6px 0 8px; background: var(--paper); white-space: pre-wrap; overflow-wrap: anywhere; }
+.checks details code { font-size: 13px; }
+@media (max-width: 639px) { .checks > li { grid-template-columns: minmax(0, 1fr); } .checks, .mail { padding-inline: 18px; } .does { padding-inline: 18px; } }
+
+@media (min-width: 981px) {
+	html { scroll-behavior: smooth; }
+	.stage { grid-template-columns: minmax(0, 23rem) minmax(0, 1fr); gap: 56px; }
+	.ask { position: sticky; top: 32px; align-self: start; }
+	.duo { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 639px) { .wrap { border-inline: 0; padding-inline: 20px; } footer { padding-inline: 20px; } .top { padding: 0 20px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; } }

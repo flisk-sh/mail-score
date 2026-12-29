@@ -15,48 +15,64 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="An envelope">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10110f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://flisk.si/assets/fonts/flisk-sans.css?v=1">
 <link rel="stylesheet" href="/shell.css">
 <link rel="stylesheet" href="/product.css">
 <script src="/app.js" defer></script>
-<script src="https://flisk.si/assets/bar.js" defer></script></head>
+<script src="https://flisk.si/assets/bar.js" defer></script>
+<script src="https://flisk.si/assets/footer.js" defer></script>
+</head>
 <body>
-<main>
-<h1>Email Domain Score</h1>
-<p>Does mail from your domain go to spam, or can someone else send as you? Check MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT.</p>
+<a class="skip" href="#main">Skip to content</a>
+<div class="hd"><div class="top"><a class="brand" href="/">Email Domain Score</a><nav aria-label="Email Domain Score"><a href="#agents">For your assistant</a><a href="#limits">Limits</a><a href="https://github.com/flisk-sh/mail-score">GitHub</a></nav></div></div>
+<main id="main" tabindex="-1">
+<section class="hero"><div class="wrap stage">
+<div class="ask">
+<h1>Type a domain. <span class="px">Can it be faked?</span></h1>
+<p class="lede">See what your domain tells mail servers: who may send as you, and what to do with a fake. Then copy the records that are missing.</p>
 <form id="form" action="/" method="get">
 <label for="domain">Domain</label>
+<div class="row">
 <input id="domain" name="domain" type="text" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="example.com" required maxlength="253">
+<button class="btn" type="submit">Check</button>
+</div>
+<details id="more" class="note"><summary>I know my DKIM selector</summary>
 <label for="selector">DKIM selector (optional)</label>
-<input id="selector" name="selector" type="text" autocapitalize="none" spellcheck="false" maxlength="100" aria-describedby="selector-help">
-<span class="note" id="selector-help">The s= value in the DKIM-Signature header of a message you sent.</span><br>
-<button type="submit">Check</button>
+<input id="selector" name="dkim_selector" type="text" autocapitalize="none" spellcheck="false" maxlength="100" aria-describedby="selector-help">
+<p id="selector-help">The s= value in the DKIM-Signature header of a message you sent.</p>
+</details>
 </form>
+<p class="try">Try <button type="button" data-try="github.com">github.com</button> <button type="button" data-try="flisk.sh">flisk.sh</button> <button type="button" data-try="example.com">example.com</button></p>
 <noscript><p>This form needs JavaScript. The JSON API works without it: <code>/api/check?domain=example.com</code></p></noscript>
 <p id="status" role="status"></p>
-<div id="result" hidden>
+<div id="verdict" hidden>
 <h2 id="score" tabindex="-1"></h2>
-<ul id="checks"></ul>
-<div id="publish">
-<h2>Records to publish</h2>
-<p class="note">Replace anything in &lt;angle brackets&gt;. Change DMARC one step at a time and read its reports in between.</p>
-<div id="records"></div>
+<p id="facts"></p>
 </div>
-<h2>Found now</h2>
-<pre tabindex="0"><code id="found"></code></pre>
 </div>
-<h2>Use it from your assistant</h2>
-<p>Add this remote MCP server, no account or key:</p>
+<div class="shown">
+<h2 class="cap" id="shown-heading">What a mail server sees</h2>
+<div id="shown"></div>
+</div>
+</div></section>
+<section><div class="wrap duo">
+<div>
+<h2 id="agents">Ask your assistant</h2>
+<p>Add this remote MCP server. It needs no account or key.</p>
 <pre tabindex="0"><code>https://mail-score.flisk.si/mcp</code></pre>
 <p>Then ask: "Why does mail from example.com go to spam?"</p>
-<h2>What it cannot tell</h2>
-<p>It reads published records only. It sends no mail, so it cannot tell whether messages are really signed, delivered or put in spam. A DKIM key under an unusual selector is not found unless you give the selector.</p>
+</div>
+<div>
+<h2 id="limits">What it cannot tell</h2>
+<p>It reads published records only. It sends no mail, so it cannot tell whether messages are really signed, delivered or put in spam.</p>
+<p>A DKIM key under an unusual selector is not found unless you give the selector.</p>
+</div>
+</div></section>
 </main>
-<footer>
-<a href="https://flisk.si/privacy/">Privacy</a>.
-<a href="https://github.com/flisk-sh/mail-score">Source (MIT)</a>
-</footer>
+<footer><a href="https://flisk.si/privacy/">Privacy</a>. <a href="https://github.com/flisk-sh/mail-score">Source (MIT)</a>.</footer>
 </body>
 </html>
