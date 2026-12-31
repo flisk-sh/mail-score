@@ -1,11 +1,11 @@
 {
-  "measuredAt": "2026-12-28T17:09:48.911Z",
-  "day": "2026-12-27",
+  "measuredAt": "2026-12-31T07:10:31.953Z",
+  "day": "2026-12-30",
   "dailyLimit": 100000,
   "scripts": [
     {
       "script": "mail-score",
-      "requests": 246,
+      "requests": 115,
       "errors": 0
     }
   ]
